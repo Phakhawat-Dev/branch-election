@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบลงคะแนนเลือกตั้งประธานสาขา</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface-subtle: #f4f4f5;
+      --ink: #09090b;
+      --ink-muted: #71717a;
+      --border: #e4e4e7;
+      --border-strong: #d4d4d8;
+      --accent: #0f172a;
+      --accent-hover: #1e293b;
+      --brand-blue: #2563eb;
+      --success: #15803d;
+      --danger: #b91c1c;
+      --danger-hover: #991b1b;
+      --danger-bg: #fef2f2;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --wrap-max: 1200px;
+      --gutter: clamp(20px, 4vw, 40px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'IBM Plex Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    .wrap {
+      max-width: var(--wrap-max);
+      margin: 0 auto;
+      padding-left: var(--gutter);
+      padding-right: var(--gutter);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ================= Top Navigation ================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      background: var(--ink);
+      color: #fff;
+      border-radius: var(--radius-sm);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #16a34a;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
+    }
+
+    /* ================= Buttons ================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 38px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+    .btn-outline:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      transform: translateY(-1px);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: var(--danger-hover);
+    }
+
+    .btn-danger-outline {
+      background: var(--surface);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+    .btn-danger-outline:hover:not(:disabled) {
+      background: var(--danger-bg);
+    }
+
+    /* ================= Hero / Header Section ================= */
+    .page-header {
+      padding: 40px 0 28px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 36px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--brand-blue);
+      margin-bottom: 6px;
+    }
+
+    .page-header h1 {
+      font-size: clamp(24px, 3vw, 32px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .page-header p {
+      font-size: 14px;
+      color: var(--ink-muted);
+      margin-top: 6px;
+    }
+
+    /* ================= Candidate Grid (1:1 Square Cards) ================= */
+    .candidate-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 24px;
+    }
+
+    .candidate-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .candidate-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--ink);
+      box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.08);
+    }
+
+    .poster-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: var(--surface-subtle);
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .poster-img {
+      width: 100%;
+      height: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .candidate-card:hover .poster-img {
+      transform: scale(1.025);
+    }
+
+    .candidate-no {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      letter-spacing: -0.01em;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+      z-index: 2;
+    }
+
+    .card-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .candidate-name {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+
+    .candidate-slogan {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin-top: 4px;
+      line-height: 1.5;
+    }
+
+    .vote-action-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .candidate-card:hover .vote-action-label {
+      color: var(--brand-blue);
+    }
+
+    /* ================= Abstain / No Vote Bar ================= */
+    .abstain-bar {
+      margin-top: 40px;
+      padding: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .abstain-info h3 {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .abstain-info p {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    /* ================= Admin Console ================= */
+    .admin-tabs {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+
+    .tab-btn {
+      height: 34px;
+      padding: 0 18px;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 700;
+      margin-top: 6px;
+      letter-spacing: -0.02em;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    /* Data Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th {
+      text-align: left;
+      padding: 12px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .text-right {
+      text-align: right;
+    }
+
+    .progress-track {
+      width: 120px;
+      height: 6px;
+      background: var(--surface-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--ink);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .form-full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .field small {
+      color: var(--ink-muted);
+      font-weight: 400;
+    }
+
+    .input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 14px;
+      background: var(--surface);
+      color: var(--ink);
+      transition: border-color 0.15s ease;
+    }
+
+    .input:focus {
+      outline: none;
+      border-color: var(--ink);
+    }
+
+    /* Admin Candidate List (1:1 Thumbnail) */
+    .admin-cand-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    .admin-cand-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--surface);
+    }
+
+    .admin-cand-meta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .admin-thumb {
+      width: 56px;
+      height: 56px;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      object-position: center top;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .danger-zone {
+      border-color: #fecaca;
+      background: #fffafa;
+    }
+
+    /* ================= Custom Modal & Toast ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 9, 11, 0.55);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 420px;
+      padding: 24px;
+      box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .modal-desc {
+      font-size: 14px;
+      color: var(--ink-muted);
+      margin-bottom: 20px;
+    }
+
+    .modal-highlight {
+      padding: 14px 16px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 20px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 120;
+      background: var(--ink);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.error {
+      background: var(--danger);
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 64px;
+      padding: 24px 0;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* Loader */
+    .loader-box {
+      padding: 64px 0;
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 14px;
+    }
+
+    .spinner {
+      width: 24px;
+      height: 24px;
+      border: 2.5px solid var(--border-strong);
+      border-top-color: var(--ink);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 0 auto 12px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 768px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .status-pill {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">EC</div>
+        <span class="brand-title">ระบบเลือกตั้งประธานสาขา</span>
+      </div>
+      <div class="topbar-actions">
+        <div class="status-pill" id="syncIndicator">
+          <span class="status-dot"></span>
+          <span>เชื่อมต่อฐานข้อมูล GitHub</span>
+        </div>
+        <button id="btnShowLogin" class="btn btn-outline" onclick="openLoginModal()">จัดการระบบ</button>
+        <button id="btnLogout" class="btn btn-outline hidden" onclick="logoutAdmin()">กลับหน้าคูหา</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= 1. หน้าคูหาเลือกตั้ง ================= -->
+  <main id="boothView" class="wrap">
+    <section class="page-header">
+      <div>
+        <div class="eyebrow">หน่วยลงคะแนนอิเล็กทรอนิกส์</div>
+        <h1>เลือกผู้สมัครประธานสาขา</h1>
+        <p>ตรวจสอบรายชื่อและนโยบาย จากนั้นเลือกการ์ดผู้สมัครที่ต้องการลงคะแนนเสียง</p>
+      </div>
+    </section>
+
+    <div id="loadingBooth" class="loader-box">
+      <div class="spinner"></div>
+      <div>กำลังโหลดรายชื่อผู้สมัคร...</div>
+    </div>
+
+    <div id="candidateGrid" class="candidate-grid"></div>
+
+    <!-- ปุ่มไม่ประสงค์ลงคะแนน -->
+    <div id="noVoteSection" class="abstain-bar hidden">
+      <div class="abstain-info">
+        <h3>ไม่ประสงค์ลงคะแนนเสียง</h3>
+        <p>หากไม่ต้องการเลือกผู้สมัครหมายเลขใด สามารถบันทึกสิทธิ์ไม่ประสงค์ลงคะแนนได้</p>
+      </div>
+      <button class="btn btn-outline" onclick="openVoteModal('NOVOTE', 'ไม่ประสงค์ลงคะแนน')">
+        ลงคะแนนไม่ประสงค์เลือกผู้ใด
+      </button>
+    </div>
+  </main>
+
+  <!-- ================= 2. หน้าหลังบ้าน (แอดมิน) ================= -->
+  <main id="adminView" class="wrap hidden">
+    <section class="page-header">
+      <div>
+        <div class="eyebrow">ศูนย์ควบคุมการเลือกตั้ง</div>
+        <h1>ระบบบริหารจัดการและนับคะแนน</h1>
+        <p>ติดตามผลคะแนนแบบเรียลไทม์ จัดการรายชื่อผู้สมัคร และส่งออกรายงาน</p>
+      </div>
+    </section>
+
+    <div class="admin-tabs">
+      <button class="tab-btn active" onclick="switchAdminTab('results', this)">สรุปผลคะแนน</button>
+      <button class="tab-btn" onclick="switchAdminTab('manage', this)">รายชื่อผู้สมัคร</button>
+    </div>
+
+    <!-- แท็บดูผลคะแนน -->
+    <div id="tabResults">
+      <div class="stat-strip">
+        <div class="stat-box">
+          <div class="stat-label">ผู้มาใช้สิทธิ์ทั้งหมด</div>
+          <div class="stat-value" id="totalVotesCount">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">จำนวนผู้สมัคร</div>
+          <div class="stat-value" id="totalCandidatesCount">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">สถานะหีบเลือกตั้ง</div>
+          <div class="stat-value" style="font-size: 18px; padding-top: 8px; color: var(--success);">เปิดรับลงคะแนน</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">ตารางคะแนนอย่างไม่เป็นทางการ</h2>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn btn-outline" id="btnRefreshResults" onclick="loadResults(true)">รีเฟรชข้อมูล</button>
+            <button class="btn btn-primary" onclick="handleExportCSV()">ส่งออกไฟล์ CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 100px;">หมายเลข</th>
+                <th>ชื่อผู้สมัคร / ตัวเลือก</th>
+                <th class="text-right">คะแนนที่ได้</th>
+                <th class="text-right" style="width: 220px;">สัดส่วนคะแนน</th>
+              </tr>
+            </thead>
+            <tbody id="resultsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- โซนจบการเลือกตั้ง -->
+      <div class="panel danger-zone">
+        <div class="panel-header" style="border-bottom-color: #fecaca;">
+          <h2 class="panel-title" style="color: var(--danger);">ปิดหีบและล้างข้อมูลสำหรับรอบถัดไป</h2>
+        </div>
+        <p style="font-size: 13px; color: var(--ink-muted); margin-bottom: 16px;">
+          ระบบจะดาวน์โหลดไฟล์สรุปผลคะแนน (.csv) เก็บไว้เป็นหลักฐาน จากนั้นจะปิดบันทึกคะแนนโหวตทั้งหมดและล้างรายชื่อผู้สมัครออกจากระบบ
+        </p>
+        <button class="btn btn-danger" onclick="openResetModal()">ส่งออกผลคะแนนและล้างข้อมูลทั้งหมด</button>
+      </div>
+    </div>
+
+    <!-- แท็บจัดการผู้สมัคร -->
+    <div id="tabManage" class="hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">เพิ่มผู้สมัครใหม่</h2>
+          <span style="font-size: 12px; color: var(--ink-muted);">ระบบประมวลผลภาพ 1:1 และรันหมายเลขต่อเนื่องอัตโนมัติ</span>
+        </div>
+        <form id="addCandidateForm" onsubmit="handleAddCandidate(event)">
+          <div class="form-grid">
+            <div class="field">
+              <label for="cName">ชื่อ-นามสกุล ผู้สมัคร</label>
+              <input type="text" id="cName" class="input" required placeholder="ระบุชื่อและนามสกุล">
+            </div>
+            <div class="field">
+              <label for="cPhoto">รูปภาพผู้สมัคร <small>(อัตราส่วน 1:1 เช่น 1000x1000 px)</small></label>
+              <input type="file" id="cPhoto" class="input" accept="image/*" required style="padding: 7px 12px;">
+            </div>
+            <div class="field form-full">
+              <label for="cDetails">นโยบายหรือสโลแกน</label>
+              <textarea id="cDetails" class="input" rows="2" placeholder="ระบุแนวคิดหรือนโยบายโดยย่อ"></textarea>
+            </div>
+            <div class="form-full" style="display: flex; justify-content: flex-end; margin-top: 4px;">
+              <button type="submit" id="btnSubmitCandidate" class="btn btn-primary">บันทึกข้อมูลผู้สมัคร</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">รายชื่อผู้สมัครในระบบ</h2>
+        </div>
+        <div id="adminCandidateList" class="admin-cand-grid"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="wrap footer">
+    <span>ระบบเลือกตั้งอิเล็กทรอนิกส์ประจำสาขาวิชา</span>
+    <span>ขับเคลื่อนด้วย GitHub Pages &amp; GitHub API</span>
+  </footer>
+
+  <!-- ================= Custom Modals ================= -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" onclick="closeModalOnBackdrop(event)">
+    <div class="modal-box" id="modalContent"></div>
+  </div>
+
+  <div id="toastBox" class="toast hidden"></div>
+
+  <script>
+    // =========================================================================
+    // ตั้งค่า GITHUB REPOSITORY และบัญชีแอดมินตรงนี้
+    // =========================================================================
+    const GH_CONFIG = {
+      owner: "ชื่อผู้ใช้_GITHUB_ของคุณ",       // เช่น "somchai-dev"
+      repo: "ชื่อ_REPOSITORY_ของคุณ",       // เช่น "branch-election"
+      branch: "main",
+      token: "github_pat_วาง_TOKEN_ของคุณตรงนี้",
+      adminUser: "admin",
+      adminPass: "1234"
+    };
+    // =========================================================================
+
+    const API_BASE = `https://api.github.com/repos/${GH_CONFIG.owner}/${GH_CONFIG.repo}`;
+    const GH_HEADERS = {
+      "Authorization": `Bearer ${GH_CONFIG.token}`,
+      "Accept": "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+      "Content-Type": "application/json"
+    };
+
+    let currentCandidatesJSON = "";
+    let isAdminMode = false;
+    let realtimeInterval = null;
+    let isModalOpen = false;
+    let cachedResults = { total: 0, breakdown: [], logs: [] };
+
+    window.onload = function() {
+      loadBooth(true);
+      startRealtimeSync();
+    };
+
+    function startRealtimeSync() {
+      if (realtimeInterval) clearInterval(realtimeInterval);
+      realtimeInterval = setInterval(function() {
+        if (!isAdminMode && !isModalOpen) {
+          loadBooth(false);
+        }
+      }, 8000);
+    }
+
+    function showToast(message, isError = false) {
+      const toast = document.getElementById('toastBox');
+      toast.textContent = message;
+      toast.className = isError ? 'toast error' : 'toast';
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3500);
+    }
+
+    function openModal(html) {
+      isModalOpen = true;
+      document.getElementById('modalContent').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      isModalOpen = false;
+      document.getElementById('modalBackdrop').classList.add('hidden');
+      document.getElementById('modalContent').innerHTML = '';
+    }
+
+    function closeModalOnBackdrop(e) {
+      if (e.target.id === 'modalBackdrop') {
+        closeModal();
+      }
+    }
+
+    // แปลงข้อความ UTF-8 เป็น Base64 และย้อนกลับอย่างปลอดภัยสำหรับภาษาไทย
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binString = "";
+      bytes.forEach((b) => { binString += String.fromCharCode(b); });
+      return btoa(binString);
+    }
+
+    function base64ToUtf8(base64) {
+      const binString = atob(base64.replace(/\s/g, ''));
+      const bytes = Uint8Array.from(binString, (m) => m.codePointAt(0));
+      return new TextDecoder().decode(bytes);
+    }
+
+    // แปลงรูปภาพให้เป็นสี่เหลี่ยมจัตุรัส 1:1 (กึ่งกลางภาพ) ก่อนอัปโหลดขึ้น GitHub
+    function cropImageToSquareBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const img = new Image();
+          img.onload = function() {
+            const size = Math.min(img.width, img.height);
+            const targetSize = Math.min(size, 800); // ขนาด 800x800 px
+            const offsetX = (img.width - size) / 2;
+            const offsetY = (img.height - size) / 2;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = targetSize;
+            canvas.height = targetSize;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, offsetX, offsetY, size, size, 0, 0, targetSize, targetSize);
+
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+            resolve({
+              base64: dataUrl.split(',')[1],
+              ext: 'jpg'
+            });
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // ================= GitHub Storage Helpers =================
+    async function fetchCandidatesFromGitHub() {
+      try {
+        const res = await fetch(`${API_BASE}/contents/candidates.json?ref=${GH_CONFIG.branch}&t=${Date.now()}`, {
+          headers: GH_HEADERS
+        });
+        if (res.status === 404) {
+          return { list: [], sha: null };
+        }
+        if (!res.ok) throw new Error("ไม่สามารถเชื่อมต่อ GitHub API ได้");
+        const data = await res.json();
+        const parsed = JSON.parse(base64ToUtf8(data.content));
+        parsed.sort((a, b) => Number(a.number) - Number(b.number));
+        return { list: parsed, sha: data.sha };
+      } catch (err) {
+        console.error(err);
+        return { list: [], sha: null };
+      }
+    }
+
+    async function saveCandidatesToGitHub(candidatesList, sha, commitMessage) {
+      const body = {
+        message: commitMessage,
+        content: utf8ToBase64(JSON.stringify(candidatesList, null, 2)),
+        branch: GH_CONFIG.branch
+      };
+      if (sha) body.sha = sha;
+
+      const res = await fetch(`${API_BASE}/contents/candidates.json`, {
+        method: "PUT",
+        headers: GH_HEADERS,
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) throw new Error("บันทึกไฟล์ candidates.json ไม่สำเร็จ");
+      return await res.json();
+    }
+
+    // ================= หน้าคูหา =================
+    async function loadBooth(showSpinner) {
+      if (showSpinner) {
+        document.getElementById('loadingBooth').classList.remove('hidden');
+      }
+
+      const { list: candidates } = await fetchCandidatesFromGitHub();
+
+      if (showSpinner) {
+        document.getElementById('loadingBooth').classList.add('hidden');
+      }
+
+      const newJSON = JSON.stringify(candidates);
+      if (newJSON === currentCandidatesJSON) return;
+      currentCandidatesJSON = newJSON;
+
+      const grid = document.getElementById('candidateGrid');
+      grid.innerHTML = '';
+
+      if (candidates.length === 0) {
+        grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 64px 20px; color: var(--ink-muted); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);">ยังไม่มีรายชื่อผู้สมัครในระบบ กรุณาเข้าสู่โหมดจัดการระบบเพื่อเพิ่มผู้สมัคร</div>';
+        document.getElementById('noVoteSection').classList.add('hidden');
+        return;
+      }
+
+      candidates.forEach(c => {
+        const card = document.createElement('article');
+        card.className = 'candidate-card';
+        card.onclick = () => openVoteModal(c.id, `หมายเลข ${c.number} — ${c.name}`);
+        card.innerHTML = `
+          <div class="poster-frame">
+            <div class="candidate-no">หมายเลข ${c.number}</div>
+            <img src="${c.imageUrl}" class="poster-img" alt="${c.name}" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div>
+              <h2 class="candidate-name">${c.name}</h2>
+              <p class="candidate-slogan">${c.details || 'ไม่มีข้อมูลนโยบายเพิ่มเติม'}</p>
+            </div>
+            <div class="vote-action-label">
+              <span>ลงคะแนนให้ผู้สมัครนี้</span>
+              <span>&rarr;</span>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      document.getElementById('noVoteSection').classList.remove('hidden');
+    }
+
+    function openVoteModal(id, displayName) {
+      openModal(`
+        <h3 class="modal-title">ยืนยันการลงคะแนนเสียง</h3>
+        <p class="modal-desc">เมื่อยืนยันแล้วจะไม่สามารถแก้ไขคะแนนเสียงได้ กรุณาตรวจสอบตัวเลือกของคุณ</p>
+        <div class="modal-highlight">${displayName}</div>
+        <div class="modal-actions">
+          <button class="btn btn-outline" onclick="closeModal()">ยกเลิก</button>
+          <button class="btn btn-primary" id="btnConfirmVote" onclick="executeVote('${id}', '${displayName.replace(/'/g, "\\'")}')">ยืนยันลงคะแนน</button>
+        </div>
+      `);
+    }
+
+    // บันทึกคะแนนโหวตลง GitHub Issue (1 Vote = 1 Issue)
+    async function executeVote(id, displayName) {
+      const btn = document.getElementById('btnConfirmVote');
+      btn.disabled = true;
+      btn.textContent = 'กำลังบันทึก...';
+
+      try {
+        const votePayload = {
+          candidateId: id,
+          candidateName: displayName,
+          timestamp: new Date().toISOString()
+        };
+
+        const res = await fetch(`${API_BASE}/issues`, {
+          method: "POST",
+          headers: GH_HEADERS,
+          body: JSON.stringify({
+            title: `VOTE:${id}`,
+            body: JSON.stringify(votePayload),
+            labels: ["vote-ballot"]
+          })
+        });
+
+        if (!res.ok) throw new Error("ไม่สามารถบันทึกคะแนนลง GitHub ได้");
+
+        closeModal();
+        showToast('บันทึกคะแนนเสียงเรียบร้อยแล้ว ขอบคุณที่ใช้สิทธิ์');
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = 'ยืนยันลงคะแนน';
+        showToast('เกิดข้อผิดพลาดในการส่งคะแนน กรุณาตรวจสอบ Token', true);
+      }
+    }
+
+    // ================= ระบบแอดมิน =================
+    function openLoginModal() {
+      openModal(`
+        <h3 class="modal-title">เข้าสู่ระบบผู้ดูแล</h3>
+        <p class="modal-desc">ระบุบัญชีผู้ดูแลระบบเพื่อตรวจสอบผลคะแนนและจัดการผู้สมัคร</p>
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <div class="field">
+            <label for="loginUser">ชื่อผู้ใช้ (Username)</label>
+            <input type="text" id="loginUser" class="input" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="loginPass">รหัสผ่าน (Password)</label>
+            <input type="password" id="loginPass" class="input" onkeydown="if(event.key==='Enter') executeLogin()">
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-outline" onclick="closeModal()">ยกเลิก</button>
+          <button class="btn btn-primary" onclick="executeLogin()">เข้าสู่ระบบ</button>
+        </div>
+      `);
+      setTimeout(() => document.getElementById('loginUser').focus(), 50);
+    }
+
+    function executeLogin() {
+      const user = document.getElementById('loginUser').value.trim();
+      const pass = document.getElementById('loginPass').value;
+
+      if (user === GH_CONFIG.adminUser && pass === GH_CONFIG.adminPass) {
+        closeModal();
+        enterAdminMode();
+      } else {
+        showToast('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง', true);
+      }
+    }
+
+    function enterAdminMode() {
+      isAdminMode = true;
+      document.getElementById('boothView').classList.add('hidden');
+      document.getElementById('btnShowLogin').classList.add('hidden');
+      document.getElementById('syncIndicator').classList.add('hidden');
+      document.getElementById('adminView').classList.remove('hidden');
+      document.getElementById('btnLogout').classList.remove('hidden');
+      loadResults(false);
+      loadAdminCandidates();
+    }
+
+    function logoutAdmin() {
+      isAdminMode = false;
+      document.getElementById('adminView').classList.add('hidden');
+      document.getElementById('btnLogout').classList.add('hidden');
+      document.getElementById('boothView').classList.remove('hidden');
+      document.getElementById('btnShowLogin').classList.remove('hidden');
+      document.getElementById('syncIndicator').classList.remove('hidden');
+      currentCandidatesJSON = "";
+      loadBooth(true);
+    }
+
+    function switchAdminTab(tab, btn) {
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      btn.classList.add('active');
+
+      if (tab === 'results') {
+        document.getElementById('tabResults').classList.remove('hidden');
+        document.getElementById('tabManage').classList.add('hidden');
+        loadResults(false);
+      } else {
+        document.getElementById('tabResults').classList.add('hidden');
+        document.getElementById('tabManage').classList.remove('hidden');
+        loadAdminCandidates();
+      }
+    }
+
+    // ดึงผลคะแนนทั้งหมดจาก GitHub Issues (รองรับการแบ่งหน้าอัตโนมัติ)
+    async function fetchAllOpenVoteIssues() {
+      let page = 1;
+      let allIssues = [];
+      while (true) {
+        const res = await fetch(`${API_BASE}/issues?state=open&labels=vote-ballot&per_page=100&page=${page}&t=${Date.now()}`, {
+          headers: GH_HEADERS
+        });
+        if (!res.ok) throw new Error("ดึงข้อมูลคะแนนไม่สำเร็จ");
+        const batch = await res.json();
+        allIssues = allIssues.concat(batch);
+        if (batch.length < 100) break;
+        page++;
+      }
+      return allIssues;
+    }
+
+    async function loadResults(notify) {
+      const btn = document.getElementById('btnRefreshResults');
+      if (btn) btn.disabled = true;
+
+      try {
+        const [{ list: candidates }, issues] = await Promise.all([
+          fetchCandidatesFromGitHub(),
+          fetchAllOpenVoteIssues()
+        ]);
+
+        const tally = {};
+        candidates.forEach(c => {
+          tally[c.id] = { number: c.number, name: c.name, count: 0 };
+        });
+
+        let totalVotes = 0;
+        let noVoteCount = 0;
+        const logs = [];
+
+        issues.forEach(issue => {
+          // ข้าม Pull Requests หากติดมา
+          if (issue.pull_request) return;
+          totalVotes++;
+
+          let votedId = issue.title.replace("VOTE:", "").trim();
+          let votedName = votedId;
+          let ts = issue.created_at;
+
+          try {
+            const parsedBody = JSON.parse(issue.body);
+            if (parsedBody.candidateId) votedId = parsedBody.candidateId;
+            if (parsedBody.candidateName) votedName = parsedBody.candidateName;
+            if (parsedBody.timestamp) ts = parsedBody.timestamp;
+          } catch (_) {}
+
+          logs.push({ ts, id: votedId, name: votedName });
+
+          if (votedId === "NOVOTE") {
+            noVoteCount++;
+          } else if (tally[votedId]) {
+            tally[votedId].count++;
+          } else {
+            tally[votedId] = { number: "?", name: votedName, count: 1 };
+          }
+        });
+
+        const breakdown = Object.values(tally).sort((a, b) => Number(a.number) - Number(b.number));
+        breakdown.push({
+          number: "-",
+          name: "ไม่ประสงค์ลงคะแนน",
+          count: noVoteCount
+        });
+
+        cachedResults = { total: totalVotes, breakdown, logs, rawIssues: issues };
+
+        document.getElementById('totalVotesCount').textContent = totalVotes.toLocaleString();
+        document.getElementById('totalCandidatesCount').textContent = candidates.length;
+
+        const tbody = document.getElementById('resultsTableBody');
+        tbody.innerHTML = '';
+
+        breakdown.forEach(item => {
+          const percent = totalVotes > 0 ? ((item.count / totalVotes) * 100).toFixed(1) : "0.0";
+          tbody.innerHTML += `
+            <tr>
+              <td style="font-weight: 700;">${item.number}</td>
+              <td>${item.name}</td>
+              <td class="text-right" style="font-weight: 700;">${item.count.toLocaleString()}</td>
+              <td class="text-right">
+                <div class="progress-track"><div class="progress-fill" style="width: ${percent}%;"></div></div>
+                <span style="color: var(--ink-muted); font-size: 13px; display: inline-block; width: 46px;">${percent}%</span>
+              </td>
+            </tr>
+          `;
+        });
+
+        if (notify) showToast('อัปเดตผลคะแนนล่าสุดแล้ว');
+      } catch (err) {
+        showToast('ไม่สามารถโหลดผลคะแนนได้ กรุณาตรวจสอบสิทธิ์ Token', true);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function handleExportCSV() {
+      const esc = (val) => `"${String(val).replace(/"/g, '""')}"`;
+      const nowStr = new Date().toLocaleString('th-TH');
+
+      let csv = "\uFEFF";
+      csv += "รายงานสรุปผลการเลือกตั้งประธานสาขา\n";
+      csv += "วันที่ส่งออกข้อมูล," + esc(nowStr) + "\n";
+      csv += "จำนวนผู้มาใช้สิทธิ์ทั้งหมด," + cachedResults.total + " คน\n\n";
+
+      csv += "หมายเลข,ชื่อผู้สมัคร / ตัวเลือก,คะแนนที่ได้,คิดเป็นร้อยละ (%)\n";
+      cachedResults.breakdown.forEach(item => {
+        const percent = cachedResults.total > 0 ? ((item.count / cachedResults.total) * 100).toFixed(2) : "0.00";
+        csv += `${esc(item.number)},${esc(item.name)},${item.count},${percent}%\n`;
+      });
+
+      csv += "\nประวัติการลงคะแนนรายครั้ง (Log)\n";
+      csv += "วัน-เวลาที่ลงคะแนน,รหัสอ้างอิง,ตัวเลือกที่ลงคะแนน\n";
+      cachedResults.logs.forEach(log => {
+        const tsFormatted = new Date(log.ts).toLocaleString('th-TH');
+        csv += `${esc(tsFormatted)},${esc(log.id)},${esc(log.name)}\n`;
+      });
+
+      const fileName = `ผลเลือกตั้งประธานสาขา_${new Date().toISOString().slice(0, 10)}.csv`;
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.setAttribute("href", url);
+      link.setAttribute("download", fileName);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      showToast('ดาวน์โหลดไฟล์สรุปผลคะแนนเรียบร้อยแล้ว');
+    }
+
+    function openResetModal() {
+      openModal(`
+        <h3 class="modal-title" style="color: var(--danger);">ยืนยันการปิดหีบและล้างข้อมูล</h3>
+        <p class="modal-desc">ระบบจะส่งออกไฟล์สรุปผลคะแนน (.csv) จากนั้นจะปิดบันทึกคะแนนโหวตทั้งหมดและล้างรายชื่อผู้สมัครออกจากระบบ พิมพ์คำว่า <strong>ยืนยัน</strong> เพื่อดำเนินการ</p>
+        <div class="field">
+          <input type="text" id="confirmResetInput" class="input" placeholder="พิมพ์คำว่า ยืนยัน">
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-outline" onclick="closeModal()">ยกเลิก</button>
+          <button class="btn btn-danger" id="btnExecuteReset" onclick="executeReset()">ส่งออกและล้างข้อมูล</button>
+        </div>
+      `);
+    }
+
+    async function executeReset() {
+      const val = document.getElementById('confirmResetInput').value.trim();
+      if (val !== 'ยืนยัน') {
+        showToast('กรุณาพิมพ์คำว่า "ยืนยัน" ให้ถูกต้อง', true);
+        return;
+      }
+
+      const btn = document.getElementById('btnExecuteReset');
+      btn.disabled = true;
+      btn.textContent = 'กำลังล้างข้อมูล...';
+
+      try {
+        await loadResults(false);
+        handleExportCSV();
+
+        // 1. ปิด Issues คะแนนทั้งหมด
+        const issues = cachedResults.rawIssues || [];
+        for (const issue of issues) {
+          await fetch(`${API_BASE}/issues/${issue.number}`, {
+            method: "PATCH",
+            headers: GH_HEADERS,
+            body: JSON.stringify({ state: "closed" })
+          });
+        }
+
+        // 2. ล้างรายชื่อใน candidates.json
+        const { sha } = await fetchCandidatesFromGitHub();
+        if (sha) {
+          await saveCandidatesToGitHub([], sha, "Reset election candidates");
+        }
+
+        closeModal();
+        loadResults(false);
+        loadAdminCandidates();
+        showToast('ส่งออกคะแนนและล้างข้อมูลทั้งหมดเรียบร้อยแล้ว');
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = 'ส่งออกและล้างข้อมูล';
+        showToast('เกิดข้อผิดพลาดระหว่างล้างข้อมูล', true);
+      }
+    }
+
+    async function loadAdminCandidates() {
+      const { list: candidates } = await fetchCandidatesFromGitHub();
+      const list = document.getElementById('adminCandidateList');
+      list.innerHTML = '';
+
+      if (candidates.length === 0) {
+        list.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 32px; color: var(--ink-muted);">ยังไม่มีรายชื่อผู้สมัครในระบบ</div>';
+        return;
+      }
+
+      candidates.forEach(c => {
+        list.innerHTML += `
+          <div class="admin-cand-item">
+            <div class="admin-cand-meta">
+              <img src="${c.imageUrl}" class="admin-thumb" alt="${c.name}">
+              <div>
+                <div style="font-weight: 700; font-size: 14px;">หมายเลข ${c.number} — ${c.name}</div>
+                <div style="font-size: 12px; color: var(--ink-muted); margin-top: 2px;">${c.details || 'ไม่มีนโยบายระบุ'}</div>
+              </div>
+            </div>
+            <button class="btn btn-danger-outline" onclick="openDeleteCandidateModal('${c.id}', '${c.name.replace(/'/g, "\\'")}')">ลบ</button>
+          </div>
+        `;
+      });
+    }
+
+    async function handleAddCandidate(e) {
+      e.preventDefault();
+      const name = document.getElementById('cName').value.trim();
+      const details = document.getElementById('cDetails').value.trim();
+      const fileInput = document.getElementById('cPhoto');
+      const file = fileInput.files[0];
+      if (!file) return;
+
+      const btn = document.getElementById('btnSubmitCandidate');
+      btn.disabled = true;
+      btn.textContent = 'กำลังประมวลผลภาพ 1:1...';
+
+      try {
+        const squared = await cropImageToSquareBase64(file);
+        const id = "C" + Date.now();
+        const imgPath = `images/${id}.${squared.ext}`;
+
+        btn.textContent = 'กำลังอัปโหลดรูปขึ้น GitHub...';
+        const uploadRes = await fetch(`${API_BASE}/contents/${imgPath}`, {
+          method: "PUT",
+          headers: GH_HEADERS,
+          body: JSON.stringify({
+            message: `Upload candidate image ${id}`,
+            content: squared.base64,
+            branch: GH_CONFIG.branch
+          })
+        });
+
+        if (!uploadRes.ok) throw new Error("อัปโหลดรูปภาพไม่สำเร็จ");
+        const uploadData = await uploadRes.json();
+        const imageUrl = uploadData.content.download_url;
+
+        btn.textContent = 'กำลังบันทึกข้อมูล...';
+        const { list: currentList, sha } = await fetchCandidatesFromGitHub();
+        const maxNum = currentList.reduce((max, item) => Math.max(max, Number(item.number) || 0), 0);
+        const nextNumber = maxNum + 1;
+
+        currentList.push({
+          id,
+          number: nextNumber,
+          name,
+          details,
+          imageUrl
+        });
+
+        await saveCandidatesToGitHub(currentList, sha, `Add candidate #${nextNumber}`);
+
+        btn.disabled = false;
+        btn.textContent = 'บันทึกข้อมูลผู้สมัคร';
+        document.getElementById('addCandidateForm').reset();
+        loadAdminCandidates();
+        showToast(`เพิ่มผู้สมัครหมายเลข ${nextNumber} เรียบร้อยแล้ว`);
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = 'บันทึกข้อมูลผู้สมัคร';
+        showToast('เกิดข้อผิดพลาด: ตรวจสอบการตั้งค่า Token และชื่อ Repo', true);
+      }
+    }
+
+    function openDeleteCandidateModal(id, name) {
+      openModal(`
+        <h3 class="modal-title">ลบรายชื่อผู้สมัคร</h3>
+        <p class="modal-desc">ต้องการลบข้อมูลของ <strong>${name}</strong> ออกจากระบบใช่หรือไม่</p>
+        <div class="modal-actions">
+          <button class="btn btn-outline" onclick="closeModal()">ยกเลิก</button>
+          <button class="btn btn-danger" id="btnConfirmDel" onclick="executeDeleteCandidate('${id}')">ยืนยันการลบ</button>
+        </div>
+      `);
+    }
+
+    async function executeDeleteCandidate(id) {
+      const btn = document.getElementById('btnConfirmDel');
+      btn.disabled = true;
+      btn.textContent = 'กำลังลบ...';
+
+      try {
+        const { list: currentList, sha } = await fetchCandidatesFromGitHub();
+        const updatedList = currentList.filter(c => c.id !== id);
+        await saveCandidatesToGitHub(updatedList, sha, `Remove candidate ${id}`);
+
+        closeModal();
+        loadAdminCandidates();
+        showToast('ลบรายชื่อผู้สมัครเรียบร้อยแล้ว');
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = 'ยืนยันการลบ';
+        showToast('เกิดข้อผิดพลาดในการลบข้อมูล', true);
+      }
+    }
+  </script>
+</body>
+</html>
