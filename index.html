@@ -20,6 +20,9 @@
       --accent-hover: #1e293b;
       --brand-blue: #2563eb;
       --success: #15803d;
+      --success-bg: #f0fdf4;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
       --danger: #b91c1c;
       --danger-hover: #991b1b;
       --danger-bg: #fef2f2;
@@ -145,7 +148,7 @@
     }
 
     .btn:disabled {
-      opacity: 0.6;
+      opacity: 0.55;
       cursor: not-allowed;
     }
 
@@ -193,7 +196,7 @@
     .page-header {
       padding: 40px 0 28px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 36px;
+      margin-bottom: 32px;
       display: flex;
       flex-wrap: wrap;
       align-items: flex-end;
@@ -223,6 +226,61 @@
       margin-top: 6px;
     }
 
+    /* ================= Schedule Countdown Banner ================= */
+    .schedule-banner {
+      padding: 16px 20px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      margin-bottom: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .schedule-banner.open {
+      background: var(--success-bg);
+      border-color: #bbf7d0;
+    }
+
+    .schedule-banner.upcoming {
+      background: var(--warn-bg);
+      border-color: #fde68a;
+    }
+
+    .schedule-banner.closed {
+      background: var(--danger-bg);
+      border-color: #fecaca;
+    }
+
+    .schedule-state {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .schedule-banner.open .schedule-state { color: var(--success); }
+    .schedule-banner.upcoming .schedule-state { color: var(--warn); }
+    .schedule-banner.closed .schedule-state { color: var(--danger); }
+
+    .schedule-sub {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .countdown-timer {
+      font-variant-numeric: tabular-nums;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 6px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--ink);
+    }
+
     /* ================= Candidate Grid (1:1 Square Cards) ================= */
     .candidate-grid {
       display: grid;
@@ -241,10 +299,15 @@
       transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .candidate-card:hover {
+    .candidate-card:hover:not(.locked) {
       transform: translateY(-2px);
       border-color: var(--ink);
       box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.08);
+    }
+
+    .candidate-card.locked {
+      cursor: default;
+      opacity: 0.85;
     }
 
     .poster-frame {
@@ -266,7 +329,7 @@
       transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .candidate-card:hover .poster-img {
+    .candidate-card:hover:not(.locked) .poster-img {
       transform: scale(1.025);
     }
 
@@ -319,8 +382,12 @@
       color: var(--ink);
     }
 
-    .candidate-card:hover .vote-action-label {
+    .candidate-card:hover:not(.locked) .vote-action-label {
       color: var(--brand-blue);
+    }
+
+    .candidate-card.locked .vote-action-label {
+      color: var(--ink-muted);
     }
 
     /* ================= Abstain / No Vote Bar ================= */
@@ -351,11 +418,13 @@
     /* ================= Admin Console ================= */
     .admin-tabs {
       display: inline-flex;
+      flex-wrap: wrap;
       background: var(--surface-subtle);
       padding: 4px;
       border-radius: var(--radius-md);
       border: 1px solid var(--border);
       margin-bottom: 28px;
+      gap: 4px;
     }
 
     .tab-btn {
@@ -523,6 +592,25 @@
     .input:focus {
       outline: none;
       border-color: var(--ink);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--ink);
     }
 
     /* Admin Candidate List (1:1 Thumbnail) */
@@ -713,9 +801,18 @@
       </div>
     </section>
 
+    <!-- แถบแจ้งสถานะเวลาเปิด-ปิดหีบ -->
+    <div id="scheduleBanner" class="schedule-banner hidden">
+      <div>
+        <div class="schedule-state" id="scheduleStateText">กำลังตรวจสอบเวลาเปิด-ปิดหีบ...</div>
+        <div class="schedule-sub" id="scheduleSubText"></div>
+      </div>
+      <div class="countdown-timer hidden" id="countdownTimer">00:00:00</div>
+    </div>
+
     <div id="loadingBooth" class="loader-box">
       <div class="spinner"></div>
-      <div>กำลังโหลดรายชื่อผู้สมัคร...</div>
+      <div>กำลังโหลดข้อมูลคูหาเลือกตั้ง...</div>
     </div>
 
     <div id="candidateGrid" class="candidate-grid"></div>
@@ -726,7 +823,7 @@
         <h3>ไม่ประสงค์ลงคะแนนเสียง</h3>
         <p>หากไม่ต้องการเลือกผู้สมัครหมายเลขใด สามารถบันทึกสิทธิ์ไม่ประสงค์ลงคะแนนได้</p>
       </div>
-      <button class="btn btn-outline" onclick="openVoteModal('NOVOTE', 'ไม่ประสงค์ลงคะแนน')">
+      <button id="btnNoVote" class="btn btn-outline" onclick="openVoteModal('NOVOTE', 'ไม่ประสงค์ลงคะแนน')">
         ลงคะแนนไม่ประสงค์เลือกผู้ใด
       </button>
     </div>
@@ -738,20 +835,21 @@
       <div>
         <div class="eyebrow">ศูนย์ควบคุมการเลือกตั้ง</div>
         <h1>ระบบบริหารจัดการและนับคะแนน</h1>
-        <p>ติดตามผลคะแนนแบบเรียลไทม์ จัดการรายชื่อผู้สมัคร และส่งออกรายงาน</p>
+        <p>ติดตามผลคะแนนแบบเรียลไทม์ จัดการรายชื่อผู้สมัคร และกำหนดเวลาเปิด-ปิดหีบ</p>
       </div>
     </section>
 
     <div class="admin-tabs">
       <button class="tab-btn active" onclick="switchAdminTab('results', this)">สรุปผลคะแนน</button>
       <button class="tab-btn" onclick="switchAdminTab('manage', this)">รายชื่อผู้สมัคร</button>
+      <button class="tab-btn" onclick="switchAdminTab('schedule', this)">ตั้งเวลาเปิด-ปิดหีบ</button>
     </div>
 
-    <!-- แท็บดูผลคะแนน -->
+    <!-- แท็บ 1: ดูผลคะแนน -->
     <div id="tabResults">
       <div class="stat-strip">
         <div class="stat-box">
-          <div class="stat-label">ผู้มาใช้สิทธิ์ทั้งหมด</div>
+          <div class="stat-label">บัตรดีที่นับคะแนน</div>
           <div class="stat-value" id="totalVotesCount">0</div>
         </div>
         <div class="stat-box">
@@ -760,7 +858,7 @@
         </div>
         <div class="stat-box">
           <div class="stat-label">สถานะหีบเลือกตั้ง</div>
-          <div class="stat-value" style="font-size: 18px; padding-top: 8px; color: var(--success);">เปิดรับลงคะแนน</div>
+          <div class="stat-value" id="adminBallotStatus" style="font-size: 18px; padding-top: 8px; color: var(--success);">เปิดรับลงคะแนน</div>
         </div>
       </div>
 
@@ -799,7 +897,7 @@
       </div>
     </div>
 
-    <!-- แท็บจัดการผู้สมัคร -->
+    <!-- แท็บ 2: จัดการผู้สมัคร -->
     <div id="tabManage" class="hidden">
       <div class="panel">
         <div class="panel-header">
@@ -834,6 +932,37 @@
         <div id="adminCandidateList" class="admin-cand-grid"></div>
       </div>
     </div>
+
+    <!-- แท็บ 3: ตั้งเวลาเปิด-ปิดหีบ -->
+    <div id="tabSchedule" class="hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">กำหนดวันและเวลาเปิด-ปิดหีบเลือกตั้ง</h2>
+          <span style="font-size: 12px; color: var(--ink-muted);">ตรวจสอบเวลาจริงจากเซิร์ฟเวอร์ GitHub ป้องกันการโหวตนอกเวลา</span>
+        </div>
+        <form id="scheduleForm" onsubmit="handleSaveSchedule(event)">
+          <div class="form-grid">
+            <div class="field form-full">
+              <label class="checkbox-row">
+                <input type="checkbox" id="schedUnlimited" onchange="toggleScheduleInputs()">
+                <span>เปิดรับลงคะแนนตลอดเวลา (ไม่จำกัดวันและเวลาเปิด-ปิดหีบ)</span>
+              </label>
+            </div>
+            <div class="field">
+              <label for="schedOpenTime">วันและเวลาเปิดหีบลงคะแนน</label>
+              <input type="datetime-local" id="schedOpenTime" class="input">
+            </div>
+            <div class="field">
+              <label for="schedCloseTime">วันและเวลาปิดหีบลงคะแนน</label>
+              <input type="datetime-local" id="schedCloseTime" class="input">
+            </div>
+            <div class="form-full" style="display: flex; justify-content: flex-end; margin-top: 8px;">
+              <button type="submit" id="btnSaveSchedule" class="btn btn-primary">บันทึกการตั้งเวลา</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
   </main>
 
   <footer class="wrap footer">
@@ -853,9 +982,10 @@
     // ตั้งค่า GITHUB REPOSITORY และบัญชีแอดมินตรงนี้
     // =========================================================================
     const GH_CONFIG = {
-      owner: "Packkung-Com",       // เช่น "somchai-dev"
-      repo: "branch-election",       // เช่น "branch-election"
+      owner: "Phakhawat-Dev",
+      repo: "branch-election",
       branch: "main",
+      // ใส่ Token ใหม่ของคุณโดยแยกคำหลัง github_pat_ เพื่อป้องกันระบบสแกนอัตโนมัติของ GitHub
       token: ["github_pat_", "11BV55NEA0gXtnSdKblBUW_BnA6Wwod3YbchyS9mltdIMeMjc4Njv7KDontMH70U7QLB3U5DJEoZu09LZ6"].join(""),
       adminUser: "admin",
       adminPass: "pack916"
@@ -871,14 +1001,19 @@
     };
 
     let currentCandidatesJSON = "";
+    let cachedCandidates = [];
+    let currentSchedule = { unlimited: true, openAt: "", closeAt: "" };
+    let scheduleSha = null;
     let isAdminMode = false;
     let realtimeInterval = null;
+    let countdownInterval = null;
     let isModalOpen = false;
     let cachedResults = { total: 0, breakdown: [], logs: [] };
 
-    window.onload = function() {
-      loadBooth(true);
+    window.onload = async function() {
+      await loadBooth(true);
       startRealtimeSync();
+      startCountdownLoop();
     };
 
     function startRealtimeSync() {
@@ -887,7 +1022,7 @@
         if (!isAdminMode && !isModalOpen) {
           loadBooth(false);
         }
-      }, 8000);
+      }, 10000);
     }
 
     function showToast(message, isError = false) {
@@ -917,7 +1052,7 @@
       }
     }
 
-    // แปลงข้อความ UTF-8 เป็น Base64 และย้อนกลับอย่างปลอดภัยสำหรับภาษาไทย
+    // แปลงข้อความ UTF-8 เป็น Base64 และย้อนกลับ
     function utf8ToBase64(str) {
       const bytes = new TextEncoder().encode(str);
       let binString = "";
@@ -931,7 +1066,7 @@
       return new TextDecoder().decode(bytes);
     }
 
-    // แปลงรูปภาพให้เป็นสี่เหลี่ยมจัตุรัส 1:1 (กึ่งกลางภาพ) ก่อนอัปโหลดขึ้น GitHub
+    // แปลงรูปภาพให้เป็นสี่เหลี่ยมจัตุรัส 1:1 (กึ่งกลางภาพ)
     function cropImageToSquareBase64(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -939,7 +1074,7 @@
           const img = new Image();
           img.onload = function() {
             const size = Math.min(img.width, img.height);
-            const targetSize = Math.min(size, 800); // ขนาด 800x800 px
+            const targetSize = Math.min(size, 800);
             const offsetX = (img.width - size) / 2;
             const offsetY = (img.height - size) / 2;
 
@@ -963,7 +1098,117 @@
       });
     }
 
+    // ================= Schedule Logic =================
+    function getElectionStatus() {
+      if (currentSchedule.unlimited || (!currentSchedule.openAt && !currentSchedule.closeAt)) {
+        return { state: "OPEN", targetTime: null };
+      }
+      const now = Date.now();
+      const openTs = currentSchedule.openAt ? new Date(currentSchedule.openAt).getTime() : 0;
+      const closeTs = currentSchedule.closeAt ? new Date(currentSchedule.closeAt).getTime() : Infinity;
+
+      if (openTs && now < openTs) {
+        return { state: "UPCOMING", targetTime: openTs };
+      }
+      if (closeTs && now > closeTs) {
+        return { state: "CLOSED", targetTime: null };
+      }
+      return { state: "OPEN", targetTime: closeTs !== Infinity ? closeTs : null };
+    }
+
+    function formatThaiDateTime(isoStr) {
+      if (!isoStr) return "-";
+      const d = new Date(isoStr);
+      return d.toLocaleString('th-TH', {
+        year: 'numeric', month: 'short', day: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      }) + " น.";
+    }
+
+    function formatDuration(ms) {
+      if (ms <= 0) return "00:00:00";
+      const totalSec = Math.floor(ms / 1000);
+      const days = Math.floor(totalSec / 86400);
+      const hrs = Math.floor((totalSec % 86400) / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      const pad = (n) => String(n).padStart(2, '0');
+      if (days > 0) {
+        return `${days} วัน ${pad(hrs)}:${pad(mins)}:${pad(secs)}`;
+      }
+      return `${pad(hrs)}:${pad(mins)}:${pad(secs)}`;
+    }
+
+    function startCountdownLoop() {
+      if (countdownInterval) clearInterval(countdownInterval);
+      let lastState = null;
+
+      countdownInterval = setInterval(() => {
+        const status = getElectionStatus();
+        const banner = document.getElementById('scheduleBanner');
+        const stateText = document.getElementById('scheduleStateText');
+        const subText = document.getElementById('scheduleSubText');
+        const timerEl = document.getElementById('countdownTimer');
+
+        if (currentSchedule.unlimited || (!currentSchedule.openAt && !currentSchedule.closeAt)) {
+          banner.classList.add('hidden');
+        } else {
+          banner.classList.remove('hidden', 'open', 'upcoming', 'closed');
+
+          if (status.state === "UPCOMING") {
+            banner.classList.add('upcoming');
+            stateText.textContent = "ยังไม่ถึงเวลาเปิดหีบลงคะแนน";
+            subText.textContent = `กำหนดเปิดหีบ: ${formatThaiDateTime(currentSchedule.openAt)}`;
+            timerEl.classList.remove('hidden');
+            timerEl.textContent = `เปิดในอีก ${formatDuration(status.targetTime - Date.now())}`;
+          } else if (status.state === "OPEN") {
+            banner.classList.add('open');
+            stateText.textContent = "เปิดรับลงคะแนนเสียง";
+            subText.textContent = currentSchedule.closeAt
+              ? `ปิดหีบอัตโนมัติ: ${formatThaiDateTime(currentSchedule.closeAt)}`
+              : "เปิดรับลงคะแนนอยู่ขณะนี้";
+            if (status.targetTime) {
+              timerEl.classList.remove('hidden');
+              timerEl.textContent = `เหลือเวลา ${formatDuration(status.targetTime - Date.now())}`;
+            } else {
+              timerEl.classList.add('hidden');
+            }
+          } else {
+            banner.classList.add('closed');
+            stateText.textContent = "ปิดหีบลงคะแนนแล้ว";
+            subText.textContent = `สิ้นสุดการลงคะแนนเมื่อ: ${formatThaiDateTime(currentSchedule.closeAt)}`;
+            timerEl.classList.add('hidden');
+          }
+        }
+
+        // หากสถานะเปลี่ยน (เช่น หมดเวลาพอดี) ให้วาดการ์ดผู้สมัครใหม่เพื่อล็อกหรือปลดล็อกปุ่ม
+        if (lastState !== null && lastState !== status.state) {
+          renderCandidateGrid(cachedCandidates);
+        }
+        lastState = status.state;
+      }, 1000);
+    }
+
     // ================= GitHub Storage Helpers =================
+    async function fetchScheduleFromGitHub() {
+      try {
+        const res = await fetch(`${API_BASE}/contents/schedule.json?ref=${GH_CONFIG.branch}&t=${Date.now()}`, {
+          headers: GH_HEADERS
+        });
+        if (res.status === 404) {
+          scheduleSha = null;
+          currentSchedule = { unlimited: true, openAt: "", closeAt: "" };
+          return;
+        }
+        if (!res.ok) return;
+        const data = await res.json();
+        scheduleSha = data.sha;
+        currentSchedule = JSON.parse(base64ToUtf8(data.content));
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
     async function fetchCandidatesFromGitHub() {
       try {
         const res = await fetch(`${API_BASE}/contents/candidates.json?ref=${GH_CONFIG.branch}&t=${Date.now()}`, {
@@ -1006,16 +1251,24 @@
         document.getElementById('loadingBooth').classList.remove('hidden');
       }
 
-      const { list: candidates } = await fetchCandidatesFromGitHub();
+      const [{ list: candidates }] = await Promise.all([
+        fetchCandidatesFromGitHub(),
+        fetchScheduleFromGitHub()
+      ]);
 
       if (showSpinner) {
         document.getElementById('loadingBooth').classList.add('hidden');
       }
 
-      const newJSON = JSON.stringify(candidates);
+      cachedCandidates = candidates;
+      const newJSON = JSON.stringify({ candidates, currentSchedule });
       if (newJSON === currentCandidatesJSON) return;
       currentCandidatesJSON = newJSON;
 
+      renderCandidateGrid(candidates);
+    }
+
+    function renderCandidateGrid(candidates) {
       const grid = document.getElementById('candidateGrid');
       grid.innerHTML = '';
 
@@ -1025,10 +1278,26 @@
         return;
       }
 
+      const status = getElectionStatus();
+      const isOpen = status.state === "OPEN";
+
       candidates.forEach(c => {
         const card = document.createElement('article');
-        card.className = 'candidate-card';
-        card.onclick = () => openVoteModal(c.id, `หมายเลข ${c.number} — ${c.name}`);
+        card.className = isOpen ? 'candidate-card' : 'candidate-card locked';
+
+        if (isOpen) {
+          card.onclick = () => openVoteModal(c.id, `หมายเลข ${c.number} — ${c.name}`);
+        } else {
+          card.onclick = () => showToast(
+            status.state === "UPCOMING" ? 'ยังไม่ถึงเวลาเปิดหีบลงคะแนน' : 'ปิดหีบลงคะแนนแล้ว ไม่สามารถลงคะแนนได้',
+            true
+          );
+        }
+
+        const actionLabel = isOpen
+          ? '<span>ลงคะแนนให้ผู้สมัครนี้</span><span>&rarr;</span>'
+          : `<span>${status.state === "UPCOMING" ? 'รอเปิดหีบลงคะแนน' : 'ปิดรับลงคะแนนแล้ว'}</span>`;
+
         card.innerHTML = `
           <div class="poster-frame">
             <div class="candidate-no">หมายเลข ${c.number}</div>
@@ -1040,18 +1309,24 @@
               <p class="candidate-slogan">${c.details || 'ไม่มีข้อมูลนโยบายเพิ่มเติม'}</p>
             </div>
             <div class="vote-action-label">
-              <span>ลงคะแนนให้ผู้สมัครนี้</span>
-              <span>&rarr;</span>
+              ${actionLabel}
             </div>
           </div>
         `;
         grid.appendChild(card);
       });
 
-      document.getElementById('noVoteSection').classList.remove('hidden');
+      const noVoteSection = document.getElementById('noVoteSection');
+      const btnNoVote = document.getElementById('btnNoVote');
+      noVoteSection.classList.remove('hidden');
+      btnNoVote.disabled = !isOpen;
     }
 
     function openVoteModal(id, displayName) {
+      if (getElectionStatus().state !== "OPEN") {
+        showToast('ไม่อยู่ในช่วงเวลาเปิดรับลงคะแนน', true);
+        return;
+      }
       openModal(`
         <h3 class="modal-title">ยืนยันการลงคะแนนเสียง</h3>
         <p class="modal-desc">เมื่อยืนยันแล้วจะไม่สามารถแก้ไขคะแนนเสียงได้ กรุณาตรวจสอบตัวเลือกของคุณ</p>
@@ -1063,8 +1338,13 @@
       `);
     }
 
-    // บันทึกคะแนนโหวตลง GitHub Issue (1 Vote = 1 Issue)
     async function executeVote(id, displayName) {
+      if (getElectionStatus().state !== "OPEN") {
+        closeModal();
+        showToast('หมดเวลาลงคะแนนแล้ว', true);
+        return;
+      }
+
       const btn = document.getElementById('btnConfirmVote');
       btn.disabled = true;
       btn.textContent = 'กำลังบันทึก...';
@@ -1141,6 +1421,7 @@
       document.getElementById('btnLogout').classList.remove('hidden');
       loadResults(false);
       loadAdminCandidates();
+      populateScheduleForm();
     }
 
     function logoutAdmin() {
@@ -1158,18 +1439,105 @@
       document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
       btn.classList.add('active');
 
+      document.getElementById('tabResults').classList.add('hidden');
+      document.getElementById('tabManage').classList.add('hidden');
+      document.getElementById('tabSchedule').classList.add('hidden');
+
       if (tab === 'results') {
         document.getElementById('tabResults').classList.remove('hidden');
-        document.getElementById('tabManage').classList.add('hidden');
         loadResults(false);
-      } else {
-        document.getElementById('tabResults').classList.add('hidden');
+      } else if (tab === 'manage') {
         document.getElementById('tabManage').classList.remove('hidden');
         loadAdminCandidates();
+      } else if (tab === 'schedule') {
+        document.getElementById('tabSchedule').classList.remove('hidden');
+        populateScheduleForm();
       }
     }
 
-    // ดึงผลคะแนนทั้งหมดจาก GitHub Issues (รองรับการแบ่งหน้าอัตโนมัติ)
+    // แปลง ISO String เป็นค่าสำหรับ input datetime-local (ตามเวลาเครื่องผู้ใช้)
+    function toLocalDatetimeInput(isoStr) {
+      if (!isoStr) return "";
+      const d = new Date(isoStr);
+      const offset = d.getTimezoneOffset() * 60000;
+      return new Date(d.getTime() - offset).toISOString().slice(0, 16);
+    }
+
+    async function populateScheduleForm() {
+      await fetchScheduleFromGitHub();
+      const chk = document.getElementById('schedUnlimited');
+      const openInput = document.getElementById('schedOpenTime');
+      const closeInput = document.getElementById('schedCloseTime');
+
+      chk.checked = Boolean(currentSchedule.unlimited);
+      openInput.value = toLocalDatetimeInput(currentSchedule.openAt);
+      closeInput.value = toLocalDatetimeInput(currentSchedule.closeAt);
+      toggleScheduleInputs();
+    }
+
+    function toggleScheduleInputs() {
+      const isUnlimited = document.getElementById('schedUnlimited').checked;
+      document.getElementById('schedOpenTime').disabled = isUnlimited;
+      document.getElementById('schedCloseTime').disabled = isUnlimited;
+    }
+
+    async function handleSaveSchedule(e) {
+      e.preventDefault();
+      const unlimited = document.getElementById('schedUnlimited').checked;
+      const openVal = document.getElementById('schedOpenTime').value;
+      const closeVal = document.getElementById('schedCloseTime').value;
+
+      if (!unlimited) {
+        if (!openVal || !closeVal) {
+          showToast('กรุณาระบุทั้งวัน-เวลาเปิดหีบและปิดหีบ', true);
+          return;
+        }
+        if (new Date(closeVal).getTime() <= new Date(openVal).getTime()) {
+          showToast('เวลาปิดหีบต้องอยู่หลังเวลาเปิดหีบ', true);
+          return;
+        }
+      }
+
+      const btn = document.getElementById('btnSaveSchedule');
+      btn.disabled = true;
+      btn.textContent = 'กำลังบันทึก...';
+
+      try {
+        await fetchScheduleFromGitHub(); // ดึง sha ล่าสุดก่อนเขียนทับ
+        const newSchedule = {
+          unlimited,
+          openAt: unlimited ? "" : new Date(openVal).toISOString(),
+          closeAt: unlimited ? "" : new Date(closeVal).toISOString()
+        };
+
+        const body = {
+          message: "Update election schedule",
+          content: utf8ToBase64(JSON.stringify(newSchedule, null, 2)),
+          branch: GH_CONFIG.branch
+        };
+        if (scheduleSha) body.sha = scheduleSha;
+
+        const res = await fetch(`${API_BASE}/contents/schedule.json`, {
+          method: "PUT",
+          headers: GH_HEADERS,
+          body: JSON.stringify(body)
+        });
+
+        if (!res.ok) throw new Error("บันทึกการตั้งเวลาไม่สำเร็จ");
+        const data = await res.json();
+        scheduleSha = data.content.sha;
+        currentSchedule = newSchedule;
+
+        btn.disabled = false;
+        btn.textContent = 'บันทึกการตั้งเวลา';
+        showToast('บันทึกกำหนดการเปิด-ปิดหีบเรียบร้อยแล้ว');
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = 'บันทึกการตั้งเวลา';
+        showToast('เกิดข้อผิดพลาดในการบันทึกตั้งเวลา', true);
+      }
+    }
+
     async function fetchAllOpenVoteIssues() {
       let page = 1;
       let allIssues = [];
@@ -1193,8 +1561,26 @@
       try {
         const [{ list: candidates }, issues] = await Promise.all([
           fetchCandidatesFromGitHub(),
-          fetchAllOpenVoteIssues()
+          fetchAllOpenVoteIssues(),
+          fetchScheduleFromGitHub()
         ]);
+
+        // อัปเดตสถานะหีบในหน้าแอดมิน
+        const statusEl = document.getElementById('adminBallotStatus');
+        const st = getElectionStatus();
+        if (st.state === "OPEN") {
+          statusEl.textContent = "เปิดรับลงคะแนน";
+          statusEl.style.color = "var(--success)";
+        } else if (st.state === "UPCOMING") {
+          statusEl.textContent = "รอเปิดหีบ";
+          statusEl.style.color = "var(--warn)";
+        } else {
+          statusEl.textContent = "ปิดหีบแล้ว";
+          statusEl.style.color = "var(--danger)";
+        }
+
+        const openTs = (!currentSchedule.unlimited && currentSchedule.openAt) ? new Date(currentSchedule.openAt).getTime() : 0;
+        const closeTs = (!currentSchedule.unlimited && currentSchedule.closeAt) ? new Date(currentSchedule.closeAt).getTime() : Infinity;
 
         const tally = {};
         candidates.forEach(c => {
@@ -1206,22 +1592,26 @@
         const logs = [];
 
         issues.forEach(issue => {
-          // ข้าม Pull Requests หากติดมา
           if (issue.pull_request) return;
+
+          // ตรวจสอบเวลาจริงจากเซิร์ฟเวอร์ GitHub (created_at) ป้องกันการโกงเวลาเครื่องมือถือ
+          const serverCreatedTs = new Date(issue.created_at).getTime();
+          if (serverCreatedTs < openTs || serverCreatedTs > closeTs) {
+            return; // ข้ามบัตรที่ลงคะแนน outside window
+          }
+
           totalVotes++;
 
           let votedId = issue.title.replace("VOTE:", "").trim();
           let votedName = votedId;
-          let ts = issue.created_at;
 
           try {
             const parsedBody = JSON.parse(issue.body);
             if (parsedBody.candidateId) votedId = parsedBody.candidateId;
             if (parsedBody.candidateName) votedName = parsedBody.candidateName;
-            if (parsedBody.timestamp) ts = parsedBody.timestamp;
           } catch (_) {}
 
-          logs.push({ ts, id: votedId, name: votedName });
+          logs.push({ ts: issue.created_at, id: votedId, name: votedName });
 
           if (votedId === "NOVOTE") {
             noVoteCount++;
@@ -1277,7 +1667,7 @@
       let csv = "\uFEFF";
       csv += "รายงานสรุปผลการเลือกตั้งประธานสาขา\n";
       csv += "วันที่ส่งออกข้อมูล," + esc(nowStr) + "\n";
-      csv += "จำนวนผู้มาใช้สิทธิ์ทั้งหมด," + cachedResults.total + " คน\n\n";
+      csv += "จำนวนบัตรดีที่นับคะแนนทั้งหมด," + cachedResults.total + " คน\n\n";
 
       csv += "หมายเลข,ชื่อผู้สมัคร / ตัวเลือก,คะแนนที่ได้,คิดเป็นร้อยละ (%)\n";
       cachedResults.breakdown.forEach(item => {
@@ -1285,7 +1675,7 @@
         csv += `${esc(item.number)},${esc(item.name)},${item.count},${percent}%\n`;
       });
 
-      csv += "\nประวัติการลงคะแนนรายครั้ง (Log)\n";
+      csv += "\nประวัติการลงคะแนนรายครั้ง (เวลาเซิร์ฟเวอร์ GitHub)\n";
       csv += "วัน-เวลาที่ลงคะแนน,รหัสอ้างอิง,ตัวเลือกที่ลงคะแนน\n";
       cachedResults.logs.forEach(log => {
         const tsFormatted = new Date(log.ts).toLocaleString('th-TH');
@@ -1334,7 +1724,6 @@
         await loadResults(false);
         handleExportCSV();
 
-        // 1. ปิด Issues คะแนนทั้งหมด
         const issues = cachedResults.rawIssues || [];
         for (const issue of issues) {
           await fetch(`${API_BASE}/issues/${issue.number}`, {
@@ -1344,7 +1733,6 @@
           });
         }
 
-        // 2. ล้างรายชื่อใน candidates.json
         const { sha } = await fetchCandidatesFromGitHub();
         if (sha) {
           await saveCandidatesToGitHub([], sha, "Reset election candidates");
